@@ -410,10 +410,10 @@ function build(who,p){
   P.push(R(14,23,4,2,SKS,0));
   arm(P,-1,p.armL,p.swL,bc,cuff);arm(P,1,p.armR,p.swR,bc,cuff);
   if(him)P.push(R(9,24,14,12,NAVY),R(10,25,2,10,NH,0),R(9,29,14,1,NDK,0),R(9,33,14,1,NDK,0),R(10,23,12,3,HOOD),R(15,26,2,10,ZIP,0),R(13,26,1,4,ZIP,0),R(18,26,1,4,ZIP,0));
-  else P.push(R(9,24,14,12,CR),R(9,24,14,3,LEO),R(11,25,1,1,SPOT,0),R(14,25,1,1,SPOT,0),R(17,26,1,1,SPOT,0),R(20,25,1,1,SPOT,0));
+  else P.push(R(9,24,14,12,CR),R(12,26,8,9,'#ffffff',0),R(13,27,1,1,K,0),R(16,27,1,1,K,0),R(18,28,1,1,K,0),R(14,29,1,1,K,0),R(17,30,1,1,K,0),R(13,31,1,1,K,0),R(19,31,1,1,K,0),R(15,32,1,1,K,0),R(18,33,1,1,K,0),R(13,34,1,1,K,0),R(11,26,1,9,CRS,0),R(20,26,1,9,CRS,0),R(12,25,8,2,'#ffffff',0),R(9,24,14,3,LEO),R(11,25,1,1,SPOT,0),R(14,25,1,1,SPOT,0),R(17,26,1,1,SPOT,0),R(20,25,1,1,SPOT,0),R(15,24,2,2,'#ffffff',0),R(10,29,1,5,'#fff',0),R(21,29,1,5,CRS,0));
   const sp=p.splay,lL=p.lfL,lR=p.lfR;
-  if(him)P.push(R(11-sp,36,5,6-lL,PANTS),R(17+sp,36,5,6-lR,PANTS),R(10-sp,41-lL,7,3,SHOE),R(17+sp,41-lR,7,3,SHOE),R(10-sp,43-lL,7,1,SOLE,0),R(17+sp,43-lR,7,1,SOLE,0));
-  else P.push(R(12-sp,38,3,5-lL,TIGHT),R(17+sp,38,3,5-lR,TIGHT),R(11-sp,42-lL,5,2,SHOE),R(17+sp,42-lR,5,2,SHOE),R(9,35,14,5,SKIRT),R(11,38,10,1,'#3a3558',0));
+  if(him)P.push(R(11-sp,36,5,8-lL,PANTS),R(17+sp,36,5,8-lR,PANTS),R(10-sp,43-lL,7,3,SHOE),R(17+sp,43-lR,7,3,SHOE),R(10-sp,45-lL,7,1,SOLE,0),R(17+sp,45-lR,7,1,SOLE,0));
+  else P.push(R(12-sp,38,3,5-lL,TIGHT),R(17+sp,38,3,5-lR,TIGHT),R(11-sp,42-lL,5,2,SHOE),R(17+sp,42-lR,5,2,SHOE),R(9,35,14,5,SKIRT),R(12,36,1,3,'#3a3558',0),R(15,36,1,3,'#3a3558',0),R(18,36,1,3,'#3a3558',0),R(9,35,14,1,'#3a3558',0));
   if(!him)P.push(R(5,13,3,9,hair,0),R(5,22,2,4,hair,0),R(6,26,2,2,hair,0),R(24,13,3,9,hair,0),R(25,22,2,4,hair,0),R(24,26,2,2,hair,0),R(6,16,1,6,hi,0),R(25,16,1,6,hi,0));
   return P;
 }
@@ -440,7 +440,7 @@ function size(){const vw=cv.clientWidth||document.documentElement.clientWidth,vh
 const mk=who=>({who,x:0,y:0,vx:0,vy:0,state:'walk',t:0,wt:0,big:false,blink:0,hold:0});
 let him=mk('him'),her=mk('her');const E=[him,her];
 let hand=null,drag=null,hearts=[],apart=false;
-const other=e=>e===him?her:him;
+const other=e=>e===him?her:him,HT=e=>e.who==='him'?46:44;
 const grounded=e=>e.state!=='fall'&&e.state!=='lifted'&&e.y>=G-.5;
 function step(dt){
   for(const e of E){
@@ -460,7 +460,7 @@ function step(dt){
   if(tg){him.hold+=dt;her.hold=him.hold;if(apart){apart=false;for(let i=0;i<3;i++)hearts.push({x:(him.x+her.x)/2-3*S+(i-1)*8*S,y:G-52*S-i*3*S,a:1})}}
   else{him.hold=her.hold=0;if(Math.abs(him.x-her.x)>SP+20||!grounded(him)||!grounded(her))apart=true}
   hearts.forEach(h=>{h.y-=26*dt;h.a-=dt*.55});hearts=hearts.filter(h=>h.a>0);
-  if(drag){const e=drag.e;e.x=Math.max(16*S,Math.min(W-16*S,drag.px-drag.dx));e.y=Math.max(50*S,Math.min(G,drag.py-drag.dy));e.state='lifted'}
+  if(drag){const e=drag.e;e.x=Math.max(16*S,Math.min(W-16*S,drag.px-drag.dx));e.y=Math.max((HT(e)+6)*S,Math.min(G,drag.py-drag.dy));e.state='lifted'}
 }
 function pose(e){
   const o=other(e),p={pl:0,armL:'down',armR:'down',swL:0,swR:0,lfL:0,lfR:0,splay:0},inner=o.x>e.x?1:-1;
@@ -478,7 +478,7 @@ function drawChar(e){
   const{p,f,sq,dz}=pose(e);let bob=0;if(e.state==='walk')bob=(Math.floor(e.wt*7)%2)*-S;if(e.state==='together')bob=Math.sin(e.hold*3)*-1;
   cx.fillStyle='rgba(74,59,92,.2)';cx.fillRect(Math.round(e.x-10*S),G+1,20*S,Math.max(3,S));
   cx.save();cx.translate(e.x,e.y);cx.scale(1+sq,1-sq);cx.translate(-e.x,-e.y);
-  const ox=e.x-16*S,oy=e.y-44*S+bob;drawParts(build(e.who,p),ox,oy);face(e.who,f,ox,oy);if(dz)stars(ox,oy,e.t);
+  const ox=e.x-16*S,oy=e.y-HT(e)*S+bob;drawParts(build(e.who,p),ox,oy);face(e.who,f,ox,oy);if(dz)stars(ox,oy,e.t);
   cx.restore();
 }
 function drawHand(x,y){
@@ -487,7 +487,7 @@ function drawHand(x,y){
 function render(){
   cx.clearRect(0,0,W,H);
   E.slice().sort((a,b)=>a.y-b.y).forEach(drawChar);
-  if(drag)drawHand(drag.e.x,drag.e.y-41*S);
+  if(drag)drawHand(drag.e.x,drag.e.y-(HT(drag.e)-3)*S);
   hearts.forEach(h=>heart(h.x,h.y,Math.max(0,h.a),S));
 }
 const html=document.documentElement;let last=performance.now(),ready=false;
@@ -498,7 +498,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
   requestAnimationFrame(loop)}
 let rz=0;function resized(){if(ready)size()}addEventListener('resize',resized);if(window.ResizeObserver)new ResizeObserver(resized).observe(cv);
 function local(ev){const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
-function hit(x,y){return E.filter(e=>Math.abs(x-e.x)<13*S&&y<e.y+12&&y>e.y-45*S).sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x))[0]}
+function hit(x,y){return E.filter(e=>Math.abs(x-e.x)<13*S&&y<e.y+12&&y>e.y-(HT(e)+1)*S).sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x))[0]}
 addEventListener('pointerdown',ev=>{if(!ready)return;const[x,y]=local(ev);const c=hit(x,y);if(!c)return;
   ev.preventDefault();drag={e:c,px:x,py:y,dx:x-c.x,dy:y-c.y,lx:x,ly:y,vx:0,vy:0};c.state='lifted';c.t=0;document.body.style.cursor='grabbing'});
 addEventListener('touchstart',ev=>{if(!ready)return;const[x,y]=local(ev.touches[0]);if(hit(x,y))ev.preventDefault()},{passive:false});
