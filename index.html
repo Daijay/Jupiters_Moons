@@ -1,159 +1,333 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="theme-color" content="#0a0a0f">
-    <title>Jupiter's Moons - A Galileo Mission</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Rajdhani:wght@300;400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>While I'm in the air</title>
+<meta name="claude:search" content="A handwritten-style letter on peach paper, with printed photos taped onto the page. Words write themselves in and photos drop into place as you scroll. Warm cream, soft pink and pale blue. Read on a phone, top to bottom.">
+<meta name="robots" content="noindex, nofollow">
+<script>document.documentElement.className='js'</script>
+<link rel="preload" as="font" type="font/woff2" href="fonts/patrick-hand-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/patrick-hand-latin-ext-400-normal.woff2" crossorigin>
+<link rel="preload" as="image" href="img/her.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/him.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="img/dinner.webp" type="image/webp">
+<link rel="preload" as="image" href="img/taxi.webp" type="image/webp">
+<script>["skyline","bear","magnet","group"].forEach(function(n){var i=new Image();i.src="img/"+n+".webp"})</script>
+<style>
+/* Plan: peach table, cream paper, plum-brown ink (soft, not black), pink marker, pale blue tape.
+   English in a handwriting face, Chinese in a brush-pen Kai face. One narrow sheet, left aligned, photos taped on at slight angles. */
+@font-face{font-family:"Patrick Hand";font-style:normal;font-weight:400;font-display:block;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Patrick Hand";font-style:normal;font-weight:400;font-display:block;src:url(fonts/patrick-hand-latin-ext-400-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{
+  --peach:#f8d3bc;
+  --peach-2:#fbe4d3;
+  --cream:#fff8ee;
+  --ink:#4a3b5c;
+  --ink-soft:#7a6a8a;
+  --pink:#ee9ca7;
+  --tape:rgba(176,208,236,.78);
+  --hand:"Patrick Hand","Bradley Hand","Noteworthy","Segoe Print","Ink Free","Comic Sans MS",cursive;
+  --kai:"Kaiti SC","STKaiti","KaiTi","Kai","楷体","AR PL UKai CN",serif;
+}
+html{background:var(--peach)}
+body{margin:0;min-height:100vh;color:var(--ink);font:1.2rem/1.7 var(--hand);
+  background:radial-gradient(120% 70% at 50% 0%,var(--peach-2),var(--peach) 70%);-webkit-text-size-adjust:100%}
+:lang(zh){font-family:var(--kai)}
+img{display:block;max-width:100%;height:auto}
+p{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
-    <div id="game-container">
-        <canvas id="game-canvas"></canvas>
 
-        <!-- Title Screen -->
-        <div id="title-screen" class="screen active">
-            <div id="title-bg-canvas"></div>
-            <div class="title-content">
-                <h1 class="game-title">JUPITER'S MOONS</h1>
-                <p class="subtitle">A Galileo Mission</p>
-                <p class="developers">Developed by Jayden and Baraa</p>
-                <button id="play-btn" class="glow-btn">
-                    <span>PLAY</span>
-                </button>
-                <p class="press-space">PRESS SPACE OR CLICK TO START</p>
-            </div>
-        </div>
+<style>
+.intro{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2rem;cursor:pointer;
+  background:radial-gradient(120% 70% at 50% 0%,var(--peach-2),var(--peach) 70%);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html:not(.js) .intro{display:none}
+.intro.stage2{touch-action:none;cursor:grab}
+.intro:focus-visible{outline:3px solid var(--pink);outline-offset:-8px}
+.env{position:relative;width:min(80vw,22rem);aspect-ratio:3/2;perspective:900px;transition:opacity .45s ease,transform .45s ease}
+.env .shadow{position:absolute;left:4%;right:4%;bottom:-6%;height:12%;background:rgba(140,80,60,.28);filter:blur(14px);border-radius:50%}
+/* One shape language: V-cut front pocket, V flap. The inside is darker so the V still reads when open. */
+.env .back{position:absolute;inset:0;background:#e29c7e;border-radius:6px}
+.env .note-in{position:absolute;left:7%;right:7%;top:8%;bottom:6%;background:var(--cream);border-radius:3px;z-index:1;
+  transition:transform .9s cubic-bezier(.3,.7,.2,1) 1.05s;padding:1rem .9rem;color:var(--ink-soft);font-size:.9rem;line-height:1.5;will-change:transform}
+.env .note-in i{display:block;height:2px;background:rgba(74,59,92,.12);margin:.55rem 0;border-radius:2px}
+.intro.flap .note-in{transform:translateY(-26%)}
+.intro.pull .note-in{transform:translateY(-64%);transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.intro.drag .note-in{transition:none}
+.env .pocket{position:absolute;inset:0;width:100%;height:100%;z-index:2;display:block;overflow:visible}
+.env .flap{position:absolute;left:0;top:0;width:100%;height:60%;z-index:3;display:block;overflow:visible;fill:#f5b99d;transform-origin:50% 0;
+  transition:transform .8s cubic-bezier(.45,0,.25,1) .3s,z-index 0s linear .65s,fill .4s ease .5s}
+.intro.flap .flap{transform:rotateX(180deg);z-index:0;fill:#e9a587}
+.env .seal{position:absolute;left:50%;top:60%;width:2.7rem;height:2.7rem;margin:-1.35rem 0 0 -1.35rem;z-index:4;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#f7b6bf,var(--pink) 60%,#d97b8a);box-shadow:0 2px 4px rgba(120,40,60,.35);
+  display:grid;place-items:center;color:#fff;font-size:1.25rem;transition:opacity .25s ease,transform .25s ease}
+.intro.flap .seal{opacity:0;transform:scale(.6)}
+.env .addr{position:absolute;left:0;right:0;bottom:9%;z-index:4;text-align:center;color:var(--ink);font-size:1.35rem;line-height:1.2;transition:opacity .25s}
+.env .addr :lang(zh){font-size:1.45rem}
+.intro.flap .addr{opacity:0}
+.hint{position:relative;height:3rem;width:12rem;text-align:center;font-size:1.1rem;color:var(--ink-soft)}
+.hint span{position:absolute;left:0;right:0;top:0;transition:opacity .3s ease}
+.hint .h1{animation:pulse 2s ease-in-out infinite}
+.hint .h2{opacity:0;display:flex;flex-direction:column;align-items:center;gap:.3rem}
+.hint .h2 b{display:block;width:.7rem;height:.7rem;border-left:2px solid var(--ink-soft);border-top:2px solid var(--ink-soft);transform:rotate(45deg);animation:bob 1.4s ease-in-out infinite}
+.intro.flap .h1{opacity:0;animation:none}
+.intro.stage2 .h2{opacity:1}
+.intro.pull .h2,.intro.pull .hint{opacity:0}
+.intro.leave .env{opacity:0;transform:translateY(-14px)}
+@keyframes pulse{50%{opacity:.45}}
+@keyframes bob{50%{transform:translateY(-6px) rotate(45deg)}}
+</style>
+<div class="intro" id="intro" role="button" tabindex="0" aria-label="Open the letter. Tap to open the envelope, then swipe up to read.">
+  <div class="env">
+    <div class="shadow"></div>
+    <div class="back"></div>
+    <div class="note-in" aria-hidden="true"><span>Dear Elianna,</span><i></i><i></i><i></i></div>
+    <svg class="pocket" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+      <defs><linearGradient id="pg" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <path id="pp" d="M0 0 L150 120 L300 0 L300 193 Q300 200 293 200 L7 200 Q0 200 0 193 Z" fill="#f9c8ad"/>
+      <path d="M0 0 L150 120 L300 0 L300 193 Q300 200 293 200 L7 200 Q0 200 0 193 Z" fill="url(#pg)"/>
+    </svg>
+    <svg class="flap" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 L300 0 L150 120 Z"/></svg>
+    <div class="seal" aria-hidden="true">&#9825;</div>
+    <p class="addr">For Elianna <span lang="zh-Hans">莉安</span></p>
+  </div>
+  <p class="hint"><span class="h1">Tap to open</span><span class="h2"><b></b>Swipe up to read</span></p>
+</div>
 
-        <!-- Cutscene Screen -->
-        <div id="cutscene-screen" class="screen">
-            <canvas id="cutscene-canvas"></canvas>
-            <div id="cutscene-text"></div>
-            <div id="cutscene-progress">
-                <p class="skip-hint">PRESS SPACE TO CONTINUE</p>
-            </div>
-            <div id="mission-control-box" class="hidden">
-                <div class="mc-header">
-                    <span class="mc-signal">▣ SIGNAL NOMINAL</span>
-                    <span class="mc-timestamp"></span>
-                </div>
-                <div class="mc-content"></div>
-            </div>
-        </div>
+<style>
+.sheet{position:relative;max-width:34rem;margin:1.2rem auto 3rem;padding:2.4rem 1.5rem 3rem;background:var(--cream);border-radius:6px;
+  box-shadow:0 1px 0 rgba(74,59,92,.05),0 24px 44px -22px rgba(140,80,60,.45);
+  transform-origin:50% 100%}
+html:not(.js) .sheet,html.opened .sheet{animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+html.js:not(.opened) .sheet{visibility:hidden}
+html.js:not(.opened),html.js:not(.opened) body{overflow:hidden;height:100%}
+@keyframes rise{from{opacity:0;transform:translateY(60px) rotate(1.5deg)}to{opacity:1;transform:none}}
+@media (max-width:36rem){.sheet{margin:.75rem .75rem 2rem}}
+.date{font-size:1rem;color:var(--ink-soft)}
+.w,.note{font-family:"Patrick Hand","Bradley Hand","Noteworthy","Segoe Print","Ink Free",var(--kai),cursive}
+.to{margin:.4rem 0 1.4rem;font-weight:400;font-size:2.1rem;line-height:1.25}
+.to :lang(zh){font-size:2.3rem}
+.sheet p+p,.sheet p+.pair,.pair+p,.photo+p,.sheet p+.photo{margin-top:1.1rem}
+</style>
+<main class="sheet">
+  <p class="date">19 December 2026</p>
+  <h1 class="to">Dear Elianna <span lang="zh-Hans">莉安</span>,</h1>
 
-        <!-- System Map Screen -->
-        <div id="map-screen" class="screen">
-            <canvas id="map-canvas"></canvas>
-            <div id="map-ui">
-                <h2>JUPITER SYSTEM</h2>
-                <div id="mission-progress"></div>
-            </div>
-        </div>
+  <p class="w">By the time you read this, I'm somewhere over the Pacific with no wifi. So I wrote you a letter instead.</p>
 
-        <!-- Dossier Screen -->
-        <div id="dossier-screen" class="screen">
-            <div class="dossier-container">
-                <div class="dossier-header">
-                    <span class="classified">MISSION BRIEFING</span>
-                    <span class="dossier-date"></span>
-                </div>
-                <div class="dossier-content">
-                    <h1 id="dossier-moon-name"></h1>
-                    <div class="dossier-stats">
-                        <div class="stat">
-                            <span class="stat-label">DESIGNATION</span>
-                            <span id="dossier-designation" class="stat-value"></span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">DISTANCE FROM JUPITER</span>
-                            <span id="dossier-distance" class="stat-value"></span>
-                        </div>
-                        <div class="stat">
-                            <span class="stat-label">SURFACE TEMPERATURE</span>
-                            <span id="dossier-temp" class="stat-value"></span>
-                        </div>
-                    </div>
-                    <div class="dossier-facts">
-                        <h3>SCIENTIFIC OBSERVATIONS</h3>
-                        <ul id="dossier-facts-list"></ul>
-                    </div>
-                    <div class="dossier-hazard">
-                        <h3>⚠ HAZARD WARNING</h3>
-                        <p id="dossier-hazard-text"></p>
-                    </div>
-                </div>
-                <button id="begin-mission-btn" class="glow-btn">
-                    <span>BEGIN MISSION</span>
-                </button>
-            </div>
-        </div>
+<style>
+.pair{display:flex;gap:.9rem;justify-content:center;align-items:flex-start;margin:1.8rem 0 1.4rem}
+.photo{position:relative;margin:1.8rem auto 1.4rem;background:#fff;padding:.55rem .55rem 1.7rem;width:100%;max-width:17rem;
+  box-shadow:0 10px 20px -10px rgba(74,59,92,.45),0 1px 2px rgba(74,59,92,.2);transform:rotate(var(--r,0deg))}
+.pair .photo{margin:0;flex:1 1 0;min-width:0}
+.photo img{width:100%;aspect-ratio:var(--ar,4/5);object-fit:cover}
+.photo.wide{max-width:25rem}
+.photo.small{max-width:9.5rem}
+.photo::before{content:"";position:absolute;top:-.8rem;left:50%;width:4.6rem;height:1.5rem;margin-left:-2.3rem;background:var(--tape);
+  transform:rotate(var(--t,-4deg));box-shadow:0 1px 2px rgba(74,59,92,.12)}
+.photo figcaption{position:absolute;left:.6rem;right:.6rem;bottom:.2rem;font-size:.95rem;line-height:1.3;text-align:center;color:var(--ink-soft)}
+</style>
+  <div class="pair">
+    <figure class="photo" style="--r:-3.5deg;--t:5deg">
+      <img src="img/her.webp" width="806" height="1382" alt="You with the Ratatouille chef rat on your head" decoding="async" style="object-position:50% 0">
+    </figure>
+    <figure class="photo" style="--r:3deg;--t:-6deg">
+      <img src="img/him.webp" width="825" height="1100" alt="Me with the same chef rat on my head" decoding="async" style="object-position:50% 0">
+    </figure>
+  </div>
 
-        <!-- Game Screen -->
-        <div id="game-screen" class="screen">
-            <canvas id="level-canvas"></canvas>
-            <div id="touch-jump-hint" class="touch-only">TAP TO JUMP</div>
-            <div id="game-hud">
-                <div class="hud-left">
-                    <span id="current-moon"></span>
-                </div>
-                <div class="hud-center">
-                    <div id="countdown" class="hidden">
-                        <span id="countdown-number">3</span>
-                        <span id="countdown-moon-label"></span>
-                    </div>
-                </div>
-                <div class="hud-right">
-                    <span id="distance-traveled">0 km</span>
-                </div>
-            </div>
-        </div>
+  <p class="w">Do you remember the Ratatouille headset? Hardly anyone had one. Basically only the staff did, so it wasn't something you could just buy or ask for. I managed to get one anyway and gave it to you, and you liked it. Then somehow it ended up on my head too. Hehe.</p>
 
-        <!-- Level Complete Screen -->
-        <div id="complete-screen" class="screen">
-            <div class="complete-container">
-                <div class="complete-checkmark">✓</div>
-                <h1>MISSION COMPLETE</h1>
-                <h2 id="complete-moon-name"></h2>
-                <p class="complete-subtitle">Survey Secured</p>
-                <div id="complete-particles"></div>
-            </div>
-        </div>
 
-        <!-- Death Screen -->
-        <div id="death-screen" class="screen">
-            <div class="death-overlay"></div>
-            <div class="death-container">
-                <div class="signal-lost">SIGNAL LOST</div>
-                <div class="death-static"></div>
-                <p id="death-fact" class="death-fact"></p>
-                <div class="death-buttons">
-                    <button id="retry-btn" class="glow-btn"><span>RETRY MISSION</span></button>
-                    <button id="abort-btn" class="glow-btn secondary"><span>ABORT TO MAP</span></button>
-                </div>
-            </div>
-        </div>
+  <p class="w">Then lunch. Nobody dared to eat first and nobody really had an appetite, it was that kind of awkward. So I took the clean chopsticks, picked up some meat from across the table, put it on your plate, and said your name so you'd know it was for you.</p>
 
-        <!-- Credits Screen -->
-        <div id="credits-screen" class="screen">
-            <div class="credits-content">
-                <div id="credits-scroll"></div>
-            </div>
-        </div>
-    </div>
+  <figure class="photo full" style="--r:-1deg;--t:3deg;--ar:1080/810;margin-top:1.8rem">
+    <img src="img/dinner.webp" width="1080" height="810" alt="Everyone around the lunch table, some of us making peace signs" decoding="async">
+  </figure>
 
-    <script src="images.js"></script>
-    <script src="cutscene.js"></script>
-    <script src="ui/transitions.js"></script>
-    <script src="ui/dossier.js"></script>
-    <script src="ui/deathscreen.js"></script>
-    <script src="levels/io.js"></script>
-    <script src="levels/europa.js"></script>
-    <script src="levels/ganymede.js"></script>
-    <script src="levels/callisto.js"></script>
-    <script src="main.js"></script>
+  <p class="w">The next day the groups got split up and most of the taxis had already left. I risked missing my ride to run around the fair, trying to find you. When I found you, your friends didn't want to go to Hua Xiang Bei but you did, so you rode with me. You asked if what you were wearing was too hot. I said no, 跑来跑去找你很热 (pǎo lái pǎo qù zhǎo nǐ hěn rè), running around looking for you is hot.</p>
+
+  <p class="w">On the last day it was just the two of us in the taxi back to the hotel. We made small talk, and then there wasn't much time left, so I thought it was now or never and told you I liked you. It was so hard to say out loud. Later you told me the timing was already perfect. I agree.</p>
+
+  <figure class="photo wide" style="--r:-1.8deg;--t:4deg;--ar:4/3">
+    <img src="img/taxi.webp" width="1100" height="825" alt="The two of us in the back of the taxi under red light, both making peace signs" decoding="async">
+  </figure>
+
+  <figure class="photo wide" style="--r:2deg;--t:-5deg;--ar:4/3">
+    <img src="img/skyline.webp" width="1100" height="825" alt="The two of us in front of the lit skyline across the water" decoding="async">
+  </figure>
+
+  <p class="w">One more thing, so you never have to wonder. I find you cute and beautiful. Always, not just in photos. When your hair is messy, when you're stressed about exams, when you say you're cooked, when you're laughing at me. Maybe even when we're both old. I don't know if I should say that yet, but I'm saying it. When I love someone deeply, I keep loving them, and I look after you the way I'd look after myself. You are enough for me exactly as you are. If you ever feel too dumb or too much, read this again.</p>
+
+  <p class="w">This is me, waiting for you to text back after your exam.</p>
+  <figure class="photo small" style="--r:-4deg;--t:3deg;--ar:1/1;margin-left:0">
+    <img src="img/bear.webp" width="335" height="353" alt="A cartoon bear with a very stretched, smiling face" decoding="async">
+  </figure>
+
+<style>
+.note{margin-top:2rem!important;font-size:1.3rem}
+.note span{background:linear-gradient(transparent 58%,rgba(238,156,167,.5) 58%);padding:0 .1em}
+</style>
+  <p class="note"><span>Text me as much as you want.</span> I'll read every message when I land. I'm not ignoring you.</p>
+
+<style>
+.sky{position:relative;height:3.2rem;margin:1.6rem 0 .6rem;overflow:hidden}
+.sky::before{content:"";position:absolute;left:0;right:0;top:55%;border-top:2px dashed rgba(238,156,167,.8)}
+.sky svg{position:absolute;top:.2rem;left:-3rem;width:2.6rem;height:2.6rem;fill:var(--ink)}
+.sky.in svg{animation:fly 7s cubic-bezier(.4,.1,.6,.9) forwards}
+@keyframes fly{to{left:calc(100% + 1rem)}}
+</style>
+  <div class="sky" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>
+  </div>
+
+  <p class="w">I said I'd prove it with time, so this is me starting. Next time we meet, we'll see who lets go first.</p>
+
+<style>
+.sign{margin-top:1.8rem}
+.sign .love{font-size:1.2rem}
+.sign .name{font-size:2rem;line-height:1.2;margin-top:.1rem}
+.sign .name :lang(zh){font-size:2.1rem}
+.photo.full{max-width:none;margin-top:2.4rem}
+.photo.strip{max-width:none;padding:.5rem .5rem .5rem}
+.ps{margin-top:1.8rem;font-size:1.05rem;color:var(--ink-soft)}
+</style>
+  <div class="sign">
+    <p class="love">Love,</p>
+    <p class="name">Jayden <span lang="zh-Hans">弘毅</span></p>
+  </div>
+  <p class="ps"><span lang="zh-Hans">愿我们再次相逢。</span></p>
+
+  <figure class="photo full" style="--r:-1.2deg;--t:4deg;--ar:1100/1467">
+    <img src="img/magnet.webp" width="1100" height="1467" alt="Me holding the Shenzhen Citywalk fridge magnet with two cartoon cats, in a shop" decoding="async">
+    <figcaption>the magnet</figcaption>
+  </figure>
+
+  <figure class="photo full" style="--r:1.2deg;--t:-5deg;--ar:3/4">
+    <img src="img/group.webp" width="1000" height="1334" alt="All of us in a row in front of the lit skyline, making peace signs" decoding="async">
+    <figcaption>all of us</figcaption>
+  </figure>
+</main>
+
+<style>
+/* Motion: only when JS is on, so the letter always reads without it. */
+html.fx .photo{opacity:0;transform:translateY(-46px) rotate(calc(var(--r,0deg) + 9deg))}
+html.fx .photo.in{opacity:1;transform:rotate(var(--r,0deg));transition:opacity .35s ease var(--b,0ms),transform .9s cubic-bezier(.2,1.35,.4,1) var(--b,0ms)}
+html.fx .photo::before{transform:rotate(var(--t,-4deg)) scale(0)}
+html.fx .photo.in::before{transform:rotate(var(--t,-4deg)) scale(1);transition:transform .35s cubic-bezier(.3,1.6,.5,1) calc(var(--b,0ms) + .6s)}
+.wd{display:inline-block;opacity:0;transform:translateY(.35em)}
+html.fx .note{opacity:0;transform:translateY(12px)}
+html.fx .note.in{opacity:1;transform:none;transition:opacity .8s ease,transform .8s ease}
+.w.in .wd{animation:ink .45s ease-out forwards;animation-delay:calc(var(--b,0ms) + var(--i)*38ms)}
+@keyframes ink{to{opacity:1;transform:none}}
+</style>
+<script>
+(function(){
+  var de=document.documentElement,intro=document.getElementById('intro');
+  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fx=!calm;
+  var els=[].slice.call(document.querySelectorAll('.w,.photo,.sky,.note'));
+  if(fx){
+    de.classList.add('fx');
+    document.querySelectorAll('.w').forEach(function(p){
+      var words=p.textContent.trim().split(/\s+/);p.setAttribute('aria-label',p.textContent.trim());p.textContent='';
+      words.forEach(function(t,i){
+        var s=document.createElement('span');s.className='wd';s.setAttribute('aria-hidden','true');
+        s.style.setProperty('--i',Math.min(i,34));s.textContent=t;p.appendChild(s);p.appendChild(document.createTextNode(' '));
+      });
+    });
+  }
+  var live=false,ticking=false,first=true;
+  function check(){
+    ticking=false;if(!live)return;
+    var line=window.innerHeight*0.94,seen=[];
+    els=els.filter(function(e){
+      if(e.getBoundingClientRect().top<line){seen.push(e);return false}
+      return true});
+    if(first){
+      var pk=0,wk=0;
+      seen.forEach(function(e){
+        if(e.classList.contains('photo')){e.style.setProperty('--b',(pk*180)+'ms');pk++}
+      });
+      seen.forEach(function(e){
+        if(!e.classList.contains('photo')){e.style.setProperty('--b',(650+wk*300)+'ms');wk++}
+      });
+    }
+    seen.forEach(function(e){e.classList.add('in')});
+    first=false;
+  }
+  function req(){if(!ticking){ticking=true;requestAnimationFrame(check)}}
+  addEventListener('scroll',req,{passive:true});addEventListener('resize',req);
+  if(document.fonts&&document.fonts.load){document.fonts.load('1.2rem "Patrick Hand"','Abc');document.fonts.load('1.2rem "Patrick Hand"','\u01ce')}
+  var fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+  if(intro&&fine){intro.querySelector('.h1').textContent='Click to open';intro.querySelector('.h2').innerHTML='<b></b>Drag up or scroll to read'}
+  var stage=0,startY=null,dy=0,note=intro&&intro.querySelector('.note-in');
+  function finish(){
+    if(stage>=3)return;stage=3;
+    intro.classList.remove('drag');if(note)note.style.transform='';
+    intro.classList.add('pull');
+    setTimeout(function(){intro.classList.add('leave')},calm?0:700);
+    var go=function(){
+      de.classList.add('opened');window.scrollTo(0,0);intro.remove();
+      live=true;check();setInterval(function(){if(els.length)check()},500);
+    };
+    setTimeout(function(){
+      var t=new Promise(function(r){setTimeout(r,1500)});
+      var f=document.fonts&&document.fonts.load?Promise.all([document.fonts.load('1.2rem "Patrick Hand"','Abc'),document.fonts.load('1.2rem "Patrick Hand"','\u01ce')]):Promise.resolve();
+      Promise.race([f,t]).then(go,go);
+    },calm?60:1250);
+  }
+  function openFlap(){
+    if(stage!==0)return;stage=1;
+    intro.classList.add('flap');
+    setTimeout(function(){stage=2;intro.classList.add('stage2')},calm?0:1500);
+  }
+  function down(e){if(stage!==2)return;startY=e.clientY;dy=0;intro.classList.add('drag');try{intro.setPointerCapture(e.pointerId)}catch(x){}}
+  function move(e){
+    if(startY===null)return;
+    dy=Math.max(0,Math.min(200,startY-e.clientY));
+    note.style.transform='translateY(calc(-26% - '+dy+'px))';
+  }
+  function up(){
+    if(startY===null)return;startY=null;intro.classList.remove('drag');
+    if(dy>70){finish()}else{
+      note.style.transform='';
+      if(dy<8){ /* plain tap: nudge as a hint */
+        note.animate([{transform:'translateY(-26%)'},{transform:'translateY(-34%)'},{transform:'translateY(-26%)'}],{duration:500,easing:'ease-out'});
+        if(calm)finish();
+      }
+    }
+    dy=0;
+  }
+  if(!intro){live=true;check();return}
+  intro.addEventListener('click',function(){if(stage===0)openFlap()});
+  intro.addEventListener('wheel',function(e){if(stage===2&&Math.abs(e.deltaY)>10){e.preventDefault();finish()}},{passive:false});
+  intro.addEventListener('pointerdown',down);
+  intro.addEventListener('pointermove',move);
+  intro.addEventListener('pointerup',up);
+  intro.addEventListener('pointercancel',up);
+  intro.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '||e.key==='ArrowUp'){e.preventDefault();if(stage===0)openFlap();else if(stage===2)finish()}
+  });
+})();
+</script>
+<style>
+@media (min-width:900px){
+  body{font-size:1.4rem}
+  .sheet{max-width:42rem;padding:3.4rem 3.6rem 4rem;margin:3rem auto 5rem}
+  .to{font-size:2.7rem}.to :lang(zh){font-size:2.9rem}
+  .photo{max-width:20rem}.photo.wide{max-width:32rem}.photo.small{max-width:11rem}
+  .pair{gap:1.4rem}
+  .note{font-size:1.5rem}
+  .env{width:28rem}.intro{gap:2.8rem}
+  .env .addr{font-size:1.7rem}.env .addr :lang(zh){font-size:1.85rem}
+  .env .seal{width:3.3rem;height:3.3rem;margin:-1.65rem 0 0 -1.65rem}
+  .hint{font-size:1.25rem;width:18rem}
+  .sign .name{font-size:2.4rem}
+}
+</style>
 </body>
 </html>
