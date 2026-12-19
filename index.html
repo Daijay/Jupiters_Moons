@@ -362,7 +362,7 @@ html.js:not(.opened) .orbit{visibility:hidden}
 <div class="orbit" aria-hidden="true"><div class="ring"></div><div class="core"></div><div class="arm"><div class="moon"></div></div></div>
 <style>
 html,body{overflow-x:hidden}
-#pals{position:fixed;left:0;top:0;z-index:6;pointer-events:none}
+#pals{position:fixed;left:0;top:0;width:100%;height:100%;z-index:6;pointer-events:none}
 html.js:not(.opened) #pals{visibility:hidden}
 </style>
 <canvas id="pals" aria-hidden="true"></canvas>
@@ -388,7 +388,7 @@ function arm(P,side,type,dy,col,cuff){
 }
 function build(who,p){
   const him=who==='him',P=[],hair=him?'#2b2433':'#3a2a30',hi=him?'#4a4059':'#5d4752',bc=him?NAVY:CR,cuff=him?NDK:CRS;
-  if(!him)P.push(R(4,5,24,26,hair));
+  if(!him)P.push(R(7,5,18,5,hair,3),R(5,10,22,9,hair,3),R(4,19,24,6,hair,3),R(5,25,22,3,hair,3),R(7,28,18,2,hair,3));
   if(him)P.push(R(5,15,3,4,SK),R(24,15,3,4,SK));
   P.push(R(7,9,18,15,SK),R(8,22,16,1,SKS,0));
   if(him){
@@ -414,7 +414,7 @@ function build(who,p){
   const sp=p.splay,lL=p.lfL,lR=p.lfR;
   if(him)P.push(R(11-sp,36,5,6-lL,PANTS),R(17+sp,36,5,6-lR,PANTS),R(10-sp,41-lL,7,3,SHOE),R(17+sp,41-lR,7,3,SHOE),R(10-sp,43-lL,7,1,SOLE,0),R(17+sp,43-lR,7,1,SOLE,0));
   else P.push(R(12-sp,38,3,5-lL,TIGHT),R(17+sp,38,3,5-lR,TIGHT),R(11-sp,42-lL,5,2,SHOE),R(17+sp,42-lR,5,2,SHOE),R(9,35,14,5,SKIRT),R(11,38,10,1,'#3a3558',0));
-  if(!him)P.push(R(5,13,3,17,hair,0),R(24,13,3,17,hair,0),R(6,16,1,10,hi,0),R(25,16,1,10,hi,0));
+  if(!him)P.push(R(5,13,3,9,hair,0),R(5,22,2,4,hair,0),R(6,26,2,2,hair,0),R(24,13,3,9,hair,0),R(25,22,2,4,hair,0),R(24,26,2,2,hair,0),R(6,16,1,6,hi,0),R(25,16,1,6,hi,0));
   return P;
 }
 function face(who,f,ox,oy){
@@ -434,9 +434,9 @@ function face(who,f,ox,oy){
 function stars(ox,oy,t){OX=ox;OY=oy;cx.fillStyle='#ffd36b';for(let i=0;i<3;i++){const a=t*5+i*2.1,x=15+Math.cos(a)*11,y=-2+Math.sin(a)*3;fr(x,y,2,2);fr(x-1,y+.5,1,1);fr(x+2,y+.5,1,1)}}
 function heart(x,y,a,u){cx.save();cx.globalAlpha=a;['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'].forEach((r,j)=>{for(let i=0;i<7;i++)if(r[i]==='X'){cx.fillStyle=PK;cx.fillRect(Math.round(x+i*u),Math.round(y+j*u),u,u)}});cx.restore()}
 
-function size(){const vw=document.documentElement.clientWidth;S=vw<600?2:vw<1300?3:4;KK=S/4;SP=22*S;W=vw;H=innerHeight;G=H-12;
-  cv.width=W;cv.height=H;cv.style.width=W+'px';cv.style.height=H+'px';cx.imageSmoothingEnabled=false;
-  [him,her].forEach(e=>{e.x=Math.max(16*S,Math.min(W-16*S,e.x));if(grounded(e))e.y=G})}
+function size(){const vw=cv.clientWidth||document.documentElement.clientWidth,vh=cv.clientHeight||innerHeight;S=vw<600?2:vw<1300?3:4;KK=S/4;SP=22*S;W=vw;H=vh;G=H-12;
+  cv.width=W;cv.height=H;cx.imageSmoothingEnabled=false;
+  [him,her].forEach(e=>{e.x=Math.max(16*S,Math.min(W-16*S,e.x));if(e.state==='lifted')e.y=Math.min(e.y,G);else if(e.state!=='fall')e.y=G})}
 const mk=who=>({who,x:0,y:0,vx:0,vy:0,state:'walk',t:0,wt:0,big:false,blink:0,hold:0});
 let him=mk('him'),her=mk('her');const E=[him,her];
 let hand=null,drag=null,hearts=[],apart=false;
@@ -449,6 +449,7 @@ function step(dt){
     if(e.state==='lifted'){e.t+=dt;continue}
     if(e.state==='fall'){e.vy+=1900*KK*dt;e.y+=e.vy*dt;e.x+=e.vx*dt;e.x=Math.max(16*S,Math.min(W-16*S,e.x));
       if(e.y>=G){e.y=G;e.big=e.vy>1000*KK;e.vx=0;e.vy=0;e.state='land';e.t=0}continue}
+    if(e.state!=='fall')e.y=G;
     if(e.state==='land'){e.t+=dt;if(e.t>(e.big?1:.28)){e.state='walk';e.t=0}continue}
     const side=o.x>e.x?1:-1,want=o.x-side*SP,dx=want-e.x;
     if(Math.abs(dx)>3){const sp=(e.who==='him'?150:140)*Math.max(.7,KK);e.x+=Math.sign(dx)*Math.min(Math.abs(dx),sp*dt);e.wt+=dt;e.state='walk'}
@@ -495,7 +496,7 @@ function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
     if(!ready){ready=true;size();him.x=W*.5-SP/2;her.x=W*.5+SP/2;him.y=her.y=G}
     step(dt);render()}
   requestAnimationFrame(loop)}
-addEventListener('resize',()=>{if(ready)size()});
+let rz=0;function resized(){if(ready)size()}addEventListener('resize',resized);if(window.ResizeObserver)new ResizeObserver(resized).observe(cv);
 function local(ev){const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
 function hit(x,y){return E.filter(e=>Math.abs(x-e.x)<13*S&&y<e.y+12&&y>e.y-45*S).sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x))[0]}
 addEventListener('pointerdown',ev=>{if(!ready)return;const[x,y]=local(ev);const c=hit(x,y);if(!c)return;
