@@ -210,6 +210,19 @@ html.js:not(.opened),html.js:not(.opened) body{overflow:hidden;height:100%}
     <img src="img/group.webp" width="1000" height="1334" alt="All of us in a row in front of the lit skyline, making peace signs" decoding="async">
     <figcaption>all of us</figcaption>
   </figure>
+<div class="jup" aria-hidden="true">
+  <svg viewBox="0 0 100 76" fill="none" stroke="#4a3b5c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M30 10c13-6 31-3 38 9 8 14 3 33-12 40-15 7-34 1-41-13C8 32 16 16 30 10z" fill="#f5b99d" stroke-width="2.4"/>
+    <path d="M13 26c14 4 31-3 53 1" stroke="#ee9ca7"/>
+    <path d="M10 37c18 5 33-3 59 2" stroke="#fff8ee"/>
+    <path d="M14 48c15 4 28-2 46 1" stroke="#ee9ca7"/>
+    <path d="M24 58c10 3 21 1 30-2" stroke="#fff8ee"/>
+    <ellipse cx="50" cy="35" rx="5" ry="3.2" fill="#ee9ca7" stroke-width="1.6"/>
+    <circle cx="83" cy="15" r="8.5" fill="#fff8ee"/>
+    <path d="M78 12c2-1 4 0 4 2M85 19c2 0 3-1 3-2" stroke-width="1.5"/>
+    <path d="M70 5l1 3M92 28l2 2M95 8l-2 2" stroke-width="1.6"/>
+  </svg>
+</div>
 </main>
 
 <style>
@@ -331,8 +344,8 @@ html.fx .note.in{opacity:1;transform:none;transition:opacity .8s ease,transform 
 </style>
 <style>
 /* Corner decorations: fixed, above the sheet, never intercept taps, hidden behind the envelope intro. */
-.orbit,.jup{position:fixed;z-index:5;pointer-events:none}
-html.js:not(.opened) .orbit,html.js:not(.opened) .jup{visibility:hidden}
+.orbit{position:fixed;z-index:5;pointer-events:none}
+html.js:not(.opened) .orbit{visibility:hidden}
 .orbit{top:.6rem;right:.6rem;width:4.6rem;height:4.6rem}
 .orbit .ring{position:absolute;inset:0;border:2px dashed rgba(238,156,167,.85);border-radius:50%}
 .orbit .core{position:absolute;left:50%;top:50%;width:1.1rem;height:1.1rem;margin:-.55rem 0 0 -.55rem;border-radius:50%;background:var(--pink);box-shadow:inset -.2rem -.15rem 0 rgba(74,59,92,.18)}
@@ -340,24 +353,12 @@ html.js:not(.opened) .orbit,html.js:not(.opened) .jup{visibility:hidden}
 .orbit .moon{position:absolute;left:50%;top:-.7rem;width:1.4rem;height:1.4rem;margin-left:-.7rem;border-radius:50%;background:var(--cream);border:2px solid var(--ink);box-sizing:border-box;
   box-shadow:inset -.28rem -.1rem 0 rgba(74,59,92,.18);animation:spin 12s linear infinite reverse}
 @keyframes spin{to{transform:rotate(360deg)}}
-.jup{left:.7rem;bottom:.5rem;width:5.6rem;height:4.2rem;opacity:.92;transform:rotate(-5deg)}
+.jup{position:absolute;left:1.1rem;bottom:1rem;width:11rem;height:8.4rem;transform:rotate(-5deg);pointer-events:none}
+.sheet{padding-bottom:10.5rem!important}
 .jup svg{display:block;width:100%;height:100%;overflow:visible}
-@media (min-width:900px){.orbit{top:1.4rem;right:1.8rem;width:6.4rem;height:6.4rem}.jup{left:1.8rem;bottom:1.2rem;width:8rem;height:6rem}}
+@media (min-width:900px){.orbit{top:1.4rem;right:1.8rem;width:6.4rem;height:6.4rem}.jup{left:2rem;bottom:1.6rem;width:14rem;height:10.6rem}.sheet{padding-bottom:13rem!important}}
 @media (prefers-reduced-motion:reduce){.orbit .arm,.orbit .moon{animation:none!important}}
 </style>
 <div class="orbit" aria-hidden="true"><div class="ring"></div><div class="core"></div><div class="arm"><div class="moon"></div></div></div>
-<div class="jup" aria-hidden="true">
-  <svg viewBox="0 0 100 76" fill="none" stroke="#4a3b5c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M30 10c13-6 31-3 38 9 8 14 3 33-12 40-15 7-34 1-41-13C8 32 16 16 30 10z" fill="#f5b99d" stroke-width="2.4"/>
-    <path d="M13 26c14 4 31-3 53 1" stroke="#ee9ca7"/>
-    <path d="M10 37c18 5 33-3 59 2" stroke="#fff8ee"/>
-    <path d="M14 48c15 4 28-2 46 1" stroke="#ee9ca7"/>
-    <path d="M24 58c10 3 21 1 30-2" stroke="#fff8ee"/>
-    <ellipse cx="50" cy="35" rx="5" ry="3.2" fill="#ee9ca7" stroke-width="1.6"/>
-    <circle cx="83" cy="15" r="8.5" fill="#fff8ee"/>
-    <path d="M78 12c2-1 4 0 4 2M85 19c2 0 3-1 3-2" stroke-width="1.5"/>
-    <path d="M70 5l1 3M92 28l2 2M95 8l-2 2" stroke-width="1.6"/>
-  </svg>
-</div>
 </body>
 </html>
