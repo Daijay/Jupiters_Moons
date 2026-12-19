@@ -364,7 +364,23 @@ html.js:not(.opened) .orbit{visibility:hidden}
 html,body{overflow-x:hidden}
 #pals{position:fixed;left:0;top:0;width:100%;height:100%;z-index:6;pointer-events:none}
 html.js:not(.opened) #pals{visibility:hidden}
+.fab{position:fixed;right:.8rem;bottom:1rem;z-index:7;display:flex;flex-direction:column;align-items:center;gap:.55rem}
+html.js:not(.opened) .fab{visibility:hidden}
+.fab button{width:2.6rem;height:2.6rem;padding:0;border-radius:50%;border:2px solid var(--ink);background:var(--cream);color:var(--ink);cursor:pointer;display:grid;place-items:center;
+  box-shadow:0 3px 0 var(--ink);transition:opacity .25s ease,transform .25s ease,background .2s;-webkit-tap-highlight-color:transparent;font:inherit}
+.fab button:hover{background:#fbe0e4}
+.fab button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ink)}
+.fab button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.fab svg{width:1.3rem;height:1.3rem;display:block}
+#toTop{opacity:0;visibility:hidden;transform:translateY(8px)}
+#toTop.show{opacity:1;visibility:visible;transform:none}
+#hideP .slash{display:none}
+#hideP[aria-pressed="true"] .slash{display:block}
 </style>
+<div class="fab">
+  <button id="toTop" type="button" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V6M6 12l6-6 6 6"/></svg></button>
+  <button id="hideP" type="button" aria-pressed="false" aria-label="Hide avatars" title="Hide avatars"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="3.6"/><path d="M5 20c.8-4 3.5-6 7-6s6.2 2 7 6"/><path class="slash" d="M4 4l16 16" stroke-width="2.6"/></svg></button>
+</div>
 <canvas id="pals" aria-hidden="true"></canvas>
 <script>
 (function(){
@@ -439,7 +455,7 @@ function size(){const vw=cv.clientWidth||document.documentElement.clientWidth,vh
   [him,her].forEach(e=>{e.x=Math.max(16*S,Math.min(W-16*S,e.x));if(e.state==='lifted')e.y=Math.min(e.y,G);else if(e.state!=='fall')e.y=G})}
 const mk=who=>({who,x:0,y:0,vx:0,vy:0,state:'walk',t:0,wt:0,big:false,blink:0,hold:0});
 let him=mk('him'),her=mk('her');const E=[him,her];
-let hand=null,drag=null,hearts=[],apart=false;
+let hand=null,drag=null,hearts=[],apart=false,hidden=false;
 const other=e=>e===him?her:him,HT=e=>e.who==='him'?46:44;
 const grounded=e=>e.state!=='fall'&&e.state!=='lifted'&&e.y>=G-.5;
 function step(dt){
@@ -492,22 +508,30 @@ function render(){
 }
 const html=document.documentElement;let last=performance.now(),ready=false;
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
+  if(hidden){requestAnimationFrame(loop);return}
   if(html.classList.contains('opened')||!html.classList.contains('js')){
     if(!ready){ready=true;size();him.x=W*.5-SP/2;her.x=W*.5+SP/2;him.y=her.y=G}
     step(dt);render()}
   requestAnimationFrame(loop)}
-let rz=0;function resized(){if(ready)size()}addEventListener('resize',resized);if(window.ResizeObserver)new ResizeObserver(resized).observe(cv);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;let rz=0;function resized(){if(ready)size()}addEventListener('resize',resized);if(window.ResizeObserver)new ResizeObserver(resized).observe(cv);
 function local(ev){const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
 function hit(x,y){return E.filter(e=>Math.abs(x-e.x)<13*S&&y<e.y+12&&y>e.y-(HT(e)+1)*S).sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x))[0]}
-addEventListener('pointerdown',ev=>{if(!ready)return;const[x,y]=local(ev);const c=hit(x,y);if(!c)return;
+addEventListener('pointerdown',ev=>{if(!ready||hidden)return;const[x,y]=local(ev);const c=hit(x,y);if(!c)return;
   ev.preventDefault();drag={e:c,px:x,py:y,dx:x-c.x,dy:y-c.y,lx:x,ly:y,vx:0,vy:0};c.state='lifted';c.t=0;document.body.style.cursor='grabbing'});
-addEventListener('touchstart',ev=>{if(!ready)return;const[x,y]=local(ev.touches[0]);if(hit(x,y))ev.preventDefault()},{passive:false});
+addEventListener('touchstart',ev=>{if(!ready||hidden)return;const[x,y]=local(ev.touches[0]);if(hit(x,y))ev.preventDefault()},{passive:false});
 addEventListener('touchmove',ev=>{if(drag)ev.preventDefault()},{passive:false});
 addEventListener('pointermove',ev=>{if(!ready)return;const[x,y]=local(ev);
   if(drag){drag.vx=(x-drag.lx)*20;drag.vy=(y-drag.ly)*20;drag.lx=x;drag.ly=y;drag.px=x;drag.py=y}
   else if(ev.pointerType==='mouse')document.body.style.cursor=hit(x,y)?'grab':''});
 function up(){if(!drag)return;const e=drag.e;e.state='fall';e.vx=Math.max(-300,Math.min(300,drag.vx))*KK;e.vy=Math.max(-500,Math.min(500,drag.vy))*KK;drag=null;document.body.style.cursor=''}
 addEventListener('pointerup',up);addEventListener('pointercancel',up);
+const toTop=document.getElementById('toTop'),hideP=document.getElementById('hideP');
+function onScroll(){toTop.classList.toggle('show',scrollY>240)}
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+toTop.addEventListener('click',()=>{scrollTo({top:0,behavior:reduce?'auto':'smooth'})});
+hideP.addEventListener('click',()=>{hidden=!hidden;hideP.setAttribute('aria-pressed',hidden);
+  const t=hidden?'Show avatars':'Hide avatars';hideP.title=t;hideP.setAttribute('aria-label',t);
+  if(hidden){drag=null;document.body.style.cursor='';cx.clearRect(0,0,W,H)}else last=performance.now()});
 window.__pals={step,render,him,her,get S(){return S},get G(){return G}};
 requestAnimationFrame(loop);
 })();
