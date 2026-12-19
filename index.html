@@ -361,6 +361,7 @@ html.js:not(.opened) .orbit{visibility:hidden}
 </style>
 <div class="orbit" aria-hidden="true"><div class="ring"></div><div class="core"></div><div class="arm"><div class="moon"></div></div></div>
 <style>
+html,body{overflow-x:hidden}
 #pals{position:fixed;left:0;bottom:0;width:100%;z-index:6;pointer-events:none}
 html.js:not(.opened) #pals{visibility:hidden}
 </style>
@@ -410,11 +411,11 @@ function heart(x,y,a,s){cx.save();cx.globalAlpha=a;const h=['.XX.XX.','XXXXXXX',
 const R=(x,y,w,h,c,o)=>[x,y,w,h,c,o];
 const cv=document.getElementById('pals'),cx=cv.getContext('2d');
 let W=0,H=0,G=0,S=4,SP=64,KK=.8;
-function size(){S=innerWidth<600?3:4;KK=S/5;SP=16*S;W=innerWidth;H=S*62;G=H-12;cv.width=W;cv.height=H;cv.style.height=H+'px';cx.imageSmoothingEnabled=false;
+function size(){const vw=document.documentElement.clientWidth;S=vw<600?3:4;KK=S/5;SP=16*S;W=vw;H=S*62;G=H-12;cv.width=W;cv.height=H;cv.style.height=H+'px';cx.imageSmoothingEnabled=false;
   [him,her].forEach(e=>{e.x=Math.max(50,Math.min(W-50,e.x));if(grounded(e))e.y=G})}
 const mk=(who,x)=>({who,x,y:0,vx:0,vy:0,state:'walk',t:0,wt:0,big:false,blink:0,hold:0});
 let him=mk('him',0),her=mk('her',0);const E=[him,her];
-let hand=null,drag=null,hearts=[],autoT=4,placed=false;
+let hand=null,drag=null,hearts=[],autoT=4,placed=false,apart=false;
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const other=e=>e===him?her:him;
 const grounded=e=>e.state!=='fall'&&e.state!=='lifted'&&e.y>=G-0.5;
@@ -432,7 +433,7 @@ function step(dt){
     e.t+=dt;
   }
   const tg=him.state==='together'&&her.state==='together';
-  if(tg){him.hold+=dt;her.hold=him.hold;if(Math.random()<dt*.5)hearts.push({x:(him.x+her.x)/2-10,y:G-30*S,a:1})}else him.hold=her.hold=0;
+  if(tg){him.hold+=dt;her.hold=him.hold;if(apart){apart=false;for(let i=0;i<3;i++)hearts.push({x:(him.x+her.x)/2-10+(i-1)*22,y:G-30*S-i*10,a:1})}}else{him.hold=her.hold=0;if(Math.abs(him.x-her.x)>SP+20||!grounded(him)||!grounded(her))apart=true}
   hearts.forEach(h=>{h.y-=26*dt;h.a-=dt*.55});hearts=hearts.filter(h=>h.a>0);
   if(hand){hand.t+=dt;const e=hand.e;
     if(hand.ph==='down'){hand.y+=(e.y-27*S-hand.y)*Math.min(1,dt*8);hand.x+=(e.x-hand.x)*Math.min(1,dt*8);
@@ -442,7 +443,7 @@ function step(dt){
     else{hand.y-=360*dt;if(hand.y<-6*S)hand=null}
   }
   if(drag){const e=drag.e;e.x=Math.max(40,Math.min(W-40,drag.px-drag.dx));e.y=Math.min(G,drag.py-drag.dy);e.state='lifted'}
-  if(!reduce&&!hand&&!drag&&E.every(grounded)){autoT-=dt;if(autoT<=0){autoT=6+Math.random()*5;
+  if(false&&E.every(grounded)){autoT-=dt;if(autoT<=0){autoT=6+Math.random()*5;
     const r=Math.random();if(r<.45)liftOne();else if(r<.75)scatter();else fallSky()}}
 }
 function liftOne(e){if(hand||drag)return;e=e||(Math.random()<.5?him:her);if(!grounded(e))return;
@@ -488,22 +489,23 @@ function render(){
 const html=document.documentElement;let last=performance.now(),ready=false;
 function loop(n){const dt=Math.min(.05,(n-last)/1000);last=n;
   if(html.classList.contains('opened')||!html.classList.contains('js')){
-    if(!ready){ready=true;size();him.x=W*.22;her.x=W*.78;him.y=her.y=G}
+    if(!ready){ready=true;size();him.x=W*.5-SP/2;her.x=W*.5+SP/2;him.y=her.y=G}
     step(dt);render()}
   requestAnimationFrame(loop)}
 addEventListener('resize',()=>{if(ready)size()});
-function local(ev){return[ev.clientX,ev.clientY-(innerHeight-H)]}
-function hit(x,y){return E.filter(e=>Math.abs(x-e.x)<9*S&&y<e.y+8&&y>e.y-27*S).sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x))[0]}
+function local(ev){const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]}
+function hit(x,y){return E.filter(e=>Math.abs(x-e.x)<11*S&&y<e.y+12&&y>e.y-28*S).sort((a,b)=>Math.abs(x-a.x)-Math.abs(x-b.x))[0]}
 let tap=null;
 addEventListener('pointerdown',ev=>{if(!ready||hand)return;const[x,y]=local(ev);const c=hit(x,y);if(!c)return;
-  if(ev.pointerType==='mouse'){ev.preventDefault();drag={e:c,px:x,py:y,dx:x-c.x,dy:y-c.y,lx:x,vx:0};c.state='lifted';c.t=0;document.body.style.cursor='grabbing'}
-  else tap={e:c,x:ev.clientX,y:ev.clientY,t:performance.now()}});
+  ev.preventDefault();drag={e:c,px:x,py:y,dx:x-c.x,dy:y-c.y,lx:x,vx:0};c.state='lifted';c.t=0;document.body.style.cursor='grabbing'});
+addEventListener('touchstart',ev=>{if(!ready||hand)return;const t=ev.touches[0],[x,y]=local(t);if(hit(x,y)){ev.preventDefault()}},{passive:false});
+addEventListener('touchmove',ev=>{if(drag)ev.preventDefault()},{passive:false});
 addEventListener('pointermove',ev=>{if(!ready)return;const[x,y]=local(ev);
   if(drag){drag.vx=(x-drag.lx)*20;drag.lx=x;drag.px=x;drag.py=y}
   else if(ev.pointerType==='mouse')document.body.style.cursor=(!hand&&hit(x,y))?'grab':''});
 function up(ev){if(drag){const e=drag.e;e.state='fall';e.vy=0;e.vx=Math.max(-300,Math.min(300,drag.vx))*KK;drag=null;document.body.style.cursor=''}
-  if(tap&&ev.type==='pointerup'&&Math.hypot(ev.clientX-tap.x,ev.clientY-tap.y)<10&&performance.now()-tap.t<450)liftOne(tap.e);tap=null}
-addEventListener('pointerup',up);addEventListener('pointercancel',()=>{tap=null;up({type:'pointercancel'})});
+  }
+addEventListener('pointerup',up);addEventListener('pointercancel',()=>up({}));
 requestAnimationFrame(loop);
 })();
 </script>
